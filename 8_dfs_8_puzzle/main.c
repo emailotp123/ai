@@ -3,7 +3,8 @@
 #define SIZE 9
 #define MAX_DEPTH 30
 
-int goal[SIZE];
+int goal[] = {1, 2, 3, 8, 0, 4, 7, 6, 5};
+
 int path[MAX_DEPTH + 1][SIZE];
 int solutionDepth;
 
@@ -139,14 +140,14 @@ void readState(int s[SIZE])
 
 int main()
 {
-    int start[SIZE];
+    int start[] = {2, 8, 3, 1, 6, 4, 7, 0, 5};
     int maxDepth;
     int i;
 
-    printf("Enter start state (9 numbers, 0 for blank): ");
-    readState(start);
-    printf("Enter goal state (9 numbers, 0 for blank): ");
-    readState(goal);
+    // printf("Enter start state (9 numbers, 0 for blank): ");
+    // readState(start);
+    // printf("Enter goal state (9 numbers, 0 for blank): ");
+    // readState(goal);
     printf("Enter max depth (<= 30): ");
     scanf("%d", &maxDepth);
 

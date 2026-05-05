@@ -1,164 +1,88 @@
 #include <stdio.h>
+#include <string.h>
 
-#define SIZE 9
 #define DEPTH_LIMIT 3
 
-int goal[SIZE];
-int path[DEPTH_LIMIT + 1][SIZE];
-int solutionDepth;
+int goal[9] = {1, 2, 3, 8, 0, 4, 7, 6, 5};
 
-void copyState(int dest[SIZE], int src[SIZE])
+void print_board(int *b)
 {
-    int i;
-    for (i = 0; i < SIZE; i++)
+    for (int i = 0; i < 9; i++)
     {
-        dest[i] = src[i];
-    }
-}
-
-int statesEqual(int a[SIZE], int b[SIZE])
-{
-    int i;
-    for (i = 0; i < SIZE; i++)
-    {
-        if (a[i] != b[i])
-        {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-int getBlank(int s[SIZE])
-{
-    int i;
-    for (i = 0; i < SIZE; i++)
-    {
-        if (s[i] == 0)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int isInPath(int s[SIZE], int depth)
-{
-    int i;
-    for (i = 0; i <= depth; i++)
-    {
-        if (statesEqual(path[i], s))
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-int dls(int s[SIZE], int depth)
-{
-    int i;
-    int blank;
-    int r;
-    int c;
-    int dr[4] = {-1, 1, 0, 0};
-    int dc[4] = {0, 0, -1, 1};
-
-    copyState(path[depth], s);
-
-    if (statesEqual(s, goal))
-    {
-        solutionDepth = depth;
-        return 1;
-    }
-
-    if (depth == DEPTH_LIMIT)
-    {
-        return 0;
-    }
-
-    blank = getBlank(s);
-    r = blank / 3;
-    c = blank % 3;
-
-    for (i = 0; i < 4; i++)
-    {
-        int nr;
-        int nc;
-        int nb;
-        int next[SIZE];
-        int t;
-
-        nr = r + dr[i];
-        nc = c + dc[i];
-        if (nr < 0 || nr >= 3 || nc < 0 || nc >= 3)
-        {
-            continue;
-        }
-
-        nb = nr * 3 + nc;
-        copyState(next, s);
-        t = next[nb];
-        next[nb] = next[blank];
-        next[blank] = t;
-
-        if (isInPath(next, depth) == 0)
-        {
-            if (dls(next, depth + 1) == 1)
-            {
-                return 1;
-            }
-        }
-    }
-
-    return 0;
-}
-
-void printState(int s[SIZE])
-{
-    int i;
-    for (i = 0; i < SIZE; i++)
-    {
-        if (i % 3 == 0)
-        {
+        printf("%d ", b[i]);
+        if ((i + 1) % 3 == 0)
             printf("\n");
-        }
-        printf("%d ", s[i]);
     }
     printf("\n");
 }
 
-void readState(int s[SIZE])
+int is_goal(int *b)
 {
-    int i;
-    for (i = 0; i < SIZE; i++)
+    return memcmp(b, goal, 9 * sizeof(int)) == 0;
+}
+
+int moves[4] = {-3, 3, -1, 1};
+
+int dls(int *board, int blank, int depth, int path[][9], int *path_len)
+{
+    memcpy(path[*path_len], board, 9 * sizeof(int));
+    (*path_len)++;
+
+    if (is_goal(board))
+        return 1;
+    if (depth == 0)
     {
-        scanf("%d", &s[i]);
+        (*path_len)--;
+        return 0;
     }
+
+    for (int i = 0; i < 4; i++)
+    {
+        int nb = blank + moves[i];
+        if (nb < 0 || nb > 8)
+            continue;
+        if (moves[i] == -1 && blank % 3 == 0)
+            continue;
+        if (moves[i] == 1 && blank % 3 == 2)
+            continue;
+
+        int tmp[9];
+        memcpy(tmp, board, 9 * sizeof(int));
+        tmp[blank] = tmp[nb];
+        tmp[nb] = 0;
+
+        if (dls(tmp, nb, depth - 1, path, path_len))
+            return 1;
+    }
+
+    (*path_len)--;
+    return 0;
 }
 
 int main()
 {
-    int start[SIZE];
-    int i;
+    int start[9] = {2, 8, 3, 1, 6, 4, 7, 0, 5};
+    int blank = 0;
+    for (int i = 0; i < 9; i++)
+        if (start[i] == 0)
+            blank = i;
 
-    printf("Enter start state (9 numbers, 0 for blank): ");
-    readState(start);
-    printf("Enter goal state (9 numbers, 0 for blank): ");
-    readState(goal);
+    printf("Initial state:\n");
+    print_board(start);
+    printf("DLS (depth limit = %d):\n\n", DEPTH_LIMIT);
 
-    if (dls(start, 0) == 1)
+    int path[DEPTH_LIMIT + 2][9];
+    int path_len = 0;
+
+    if (dls(start, blank, DEPTH_LIMIT, path, &path_len))
     {
-        printf("Solution within depth %d:\n", DEPTH_LIMIT);
-        for (i = 0; i <= solutionDepth; i++)
-        {
-            printf("Step %d:", i);
-            printState(path[i]);
-        }
+        printf("Goal reached!\n\n");
+        for (int i = 0; i < path_len; i++)
+            print_board(path[i]);
     }
     else
     {
-        printf("No solution within depth limit %d.\n", DEPTH_LIMIT);
+        printf("No solution within depth %d.\n", DEPTH_LIMIT);
     }
 
     return 0;

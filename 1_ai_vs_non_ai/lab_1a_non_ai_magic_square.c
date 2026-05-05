@@ -57,6 +57,22 @@ void initBoard()
     }
 }
 
+int findMachineMove()
+{
+    int i;
+
+    if (board[4] == 0)
+        return 5;
+
+    for (i = 0; i < SIZE; i++)
+    {
+        if (board[i] == 0)
+            return i + 1;
+    }
+
+    return 0;
+}
+
 int main()
 {
     int move;
@@ -67,28 +83,32 @@ int main()
 
     printf("=== TIC TAC TOE (NON-AI) ===\n");
     printf("Magic square method: any 3 cells summing to 15 wins.\n");
-    printf("Player 1 = 1, Player 2 = 2\n\n");
+    printf("Human = 1, Machine = 2\n\n");
 
     while (turn <= SIZE && winner == 0)
     {
         printBoard();
         if (turn % 2 == 1)
-            printf("Player 1, choose position (1-9): ");
-        else
-            printf("Player 2, choose position (1-9): ");
-
-        scanf("%d", &move);
-
-        if (move < 1 || move > 9 || board[move - 1] != 0)
         {
-            printf("Invalid move. Try again.\n");
-            continue;
-        }
+            printf("Human, choose position (1-9): ");
+            scanf("%d", &move);
 
-        if (turn % 2 == 1)
+            if (move < 1 || move > 9 || board[move - 1] != 0)
+            {
+                printf("Invalid move. Try again.\n");
+                continue;
+            }
+
             board[move - 1] = 1;
+        }
         else
+        {
+            move = findMachineMove();
+            if (move == 0)
+                break;
+            printf("Machine chooses position %d.\n", move);
             board[move - 1] = 2;
+        }
 
         if (checkWinner(1))
         {
@@ -108,9 +128,9 @@ int main()
     printBoard();
 
     if (winner == 1)
-        printf("*** Player 1 wins! ***\n");
+        printf("*** Human wins! ***\n");
     else if (winner == 2)
-        printf("*** Player 2 wins! ***\n");
+        printf("*** Machine wins! ***\n");
     else
         printf("*** Game ended in a draw! ***\n");
 

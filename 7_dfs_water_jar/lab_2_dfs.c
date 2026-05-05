@@ -43,7 +43,7 @@ bool dfs(int x, int y, int target, const char *action)
     printf("Visit: %-12s (4-G=%d, 3-G=%d)\n", action, x, y);
 
     // Goal check
-    if (x == target || y == target)
+    if (x == target)
     {
         printPath();
         printf("\nTarget reached!\n");

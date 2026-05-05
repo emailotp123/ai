@@ -1,7 +1,7 @@
 #include <stdio.h>
 
 #define SIZE 9
-#define MAX_NODES 20000
+#define MAX_NODES 200000
 
 typedef struct
 {
@@ -20,21 +20,15 @@ void copyState(int dest[SIZE], int src[SIZE])
 {
     int i;
     for (i = 0; i < SIZE; i++)
-    {
         dest[i] = src[i];
-    }
 }
 
 int statesEqual(int a[SIZE], int b[SIZE])
 {
     int i;
     for (i = 0; i < SIZE; i++)
-    {
         if (a[i] != b[i])
-        {
             return 0;
-        }
-    }
     return 1;
 }
 
@@ -42,21 +36,15 @@ int findState(int s[SIZE])
 {
     int i;
     for (i = 0; i < nodeCount; i++)
-    {
         if (statesEqual(nodes[i].s, s))
-        {
             return i;
-        }
-    }
     return -1;
 }
 
 int addNode(int s[SIZE], int parent, char move)
 {
     if (nodeCount >= MAX_NODES)
-    {
         return -1;
-    }
     copyState(nodes[nodeCount].s, s);
     nodes[nodeCount].parent = parent;
     nodes[nodeCount].move = move;
@@ -68,12 +56,8 @@ int getBlank(int s[SIZE])
 {
     int i;
     for (i = 0; i < SIZE; i++)
-    {
         if (s[i] == 0)
-        {
             return i;
-        }
-    }
     return -1;
 }
 
@@ -83,9 +67,7 @@ void printState(int s[SIZE])
     for (i = 0; i < SIZE; i++)
     {
         if (i % 3 == 0)
-        {
             printf("\n");
-        }
         printf("%d ", s[i]);
     }
     printf("\n");
@@ -116,22 +98,21 @@ void readState(int s[SIZE])
 {
     int i;
     for (i = 0; i < SIZE; i++)
-    {
         scanf("%d", &s[i]);
-    }
 }
 
 int main()
 {
-    int start[SIZE];
-    int goal[SIZE];
+    int start[] = {2, 8, 3, 1, 6, 4, 7, 0, 5};
+    int goal[] = {1, 2, 3, 8, 0, 4, 7, 6, 5};
     int found;
     int i;
+    int dr[4] = {-1, 1, 0, 0};
+    int dc[4] = {0, 0, -1, 1};
+    char mv[4] = {'U', 'D', 'L', 'R'};
 
-    printf("Enter start state (9 numbers, 0 for blank): ");
-    readState(start);
-    printf("Enter goal state (9 numbers, 0 for blank): ");
-    readState(goal);
+    // printf("Enter start state (9 numbers, 0 for blank): ");
+    // readState(start);
 
     nodeCount = 0;
     front = 0;
@@ -140,7 +121,7 @@ int main()
     i = addNode(start, -1, 'S');
     if (i == -1)
     {
-        printf("Queue full.\n");
+        printf("Node limit reached.\n");
         return 0;
     }
     queueArr[rear] = i;
@@ -153,9 +134,6 @@ int main()
         int blank;
         int r;
         int c;
-        int dr[4] = {-1, 1, 0, 0};
-        int dc[4] = {0, 0, -1, 1};
-        char mv[4] = {'U', 'D', 'L', 'R'};
 
         idx = queueArr[front];
         front++;
@@ -165,9 +143,6 @@ int main()
             found = idx;
             break;
         }
-
-        printf("\nExpanding:");
-        printState(nodes[idx].s);
 
         blank = getBlank(nodes[idx].s);
         r = blank / 3;
@@ -184,9 +159,7 @@ int main()
             nr = r + dr[i];
             nc = c + dc[i];
             if (nr < 0 || nr >= 3 || nc < 0 || nc >= 3)
-            {
                 continue;
-            }
 
             nb = nr * 3 + nc;
             copyState(next, nodes[idx].s);
@@ -211,6 +184,7 @@ int main()
 
     if (found != -1)
     {
+        printf("\nSolution found!");
         printf("\nSolution path:");
         printPath(found);
     }
